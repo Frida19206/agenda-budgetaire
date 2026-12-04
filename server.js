@@ -61,7 +61,7 @@ const body = req => new Promise((ok, ko) => {
   req.on("data", c => { d += c; if (d.length > 1e6) { ko(new Error("trop gros")); req.destroy(); } });
   req.on("end", () => { try { ok(JSON.parse(d || "{}")); } catch (e) { ko(e); } });
 });
-const prof = u => ({ prenom: u.prenom, nom: u.nom, age: u.age, state: typeof u.state === "string" ? JSON.parse(u.state) : (u.state || {}) });
+const prof = u => ({ uid: u.id, prenom: u.prenom, nom: u.nom, age: u.age, state: typeof u.state === "string" ? JSON.parse(u.state) : (u.state || {}) });
 
 const server = http.createServer(async (req, res) => {
   try {

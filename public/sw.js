@@ -1,5 +1,5 @@
 // Service worker : garde l’appli ouverte même avec une connexion faible. Les données (/api) ne sont jamais mises en cache.
-const V = "agenda-v1";
+const V = "agenda-v2";
 const SHELL = ["/", "/connexion", "/app", "/site.css", "/theme.js", "/pwa.js", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", e => {
