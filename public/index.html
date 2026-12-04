@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda budgétaire : donne une place à chaque franc</title>
+<meta name="description" content="Planifie ton argent : capital, besoins par priorité, cotisations et bilan mensuel en PDF.">
+<link rel="stylesheet" href="/site.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#2b3148">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<script src="/pwa.js" defer></script>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<main>
+<nav>
+  <b>Agenda budgétaire</b>
+  <span><button class="btn" id="install" hidden>Installer l’application</button><a class="btn ghost" href="/connexion?m=login">Se connecter</a><a class="btn" href="/connexion?m=signup">Créer un compte</a></span>
+</nav>
+<section class="hero">
+  <div>
+    <h1>Chaque franc a sa place.</h1>
+    <p>Note ton capital, ce que tu dois payer ce mois-ci et tes engagements réguliers. L’agenda répartit ton argent selon tes priorités et te remet un bilan clair à la fin du mois.</p>
+    <a class="btn" href="/connexion?m=signup">Commencer</a>
+  </div>
+  <div class="wc" aria-hidden="true"><div class="bill"><b>10 000</b><i></i><small>Agenda budgétaire</small></div></div>
+</section>
+<section class="grid">
+  <article class="card"><h3>Ton capital, au clair</h3><p>Entrées, dépenses et catégories : tu vois en un coup d’œil ce qui reste vraiment.</p></article>
+  <article class="card"><h3>Des besoins classés</h3><p>Santé, loyer, achats : classe-les par priorité et vois ce qui est déjà couvert.</p></article>
+  <article class="card"><h3>Deux façons de répartir</h3><p>Partager l’argent équitablement, ou régler une tâche après l’autre et la barrer.</p></article>
+  <article class="card"><h3>Un bilan PDF</h3><p>Cotisations, tontines et abonnements sont mis de côté, puis résumés dans un bilan mensuel.</p></article>
+</section>
+<footer>Ton compte garde tes données pour que tu les retrouves sur tous tes appareils.<br><span id="ios" hidden>Sur iPhone : touche Partager, puis « Sur l’écran d’accueil ».</span></footer>
+</main>
+</body>
+</html>

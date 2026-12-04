@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion : agenda budgétaire</title>
+<link rel="stylesheet" href="/site.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#2b3148">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<script src="/pwa.js" defer></script>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<main class="box">
+<nav><a class="btn ghost" href="/">Accueil</a></nav>
+<section class="card">
+  <h1 style="font-size:1.8rem">Mon agenda budgétaire</h1>
+  <div class="tabs" role="group" aria-label="Choisir une action"><button id="t1" type="button">Se connecter</button><button id="t2" type="button">Créer un compte</button></div>
+
+  <form id="f1">
+    <label>Adresse e-mail<input name="email" type="email" autocomplete="email" required></label>
+    <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="e1" role="alert"></p>
+    <button class="btn">Se connecter</button>
+  </form>
+
+  <form id="f2" hidden>
+    <div class="row2">
+      <label>Prénom<input name="prenom" autocomplete="given-name" required maxlength="60"></label>
+      <label>Nom<input name="nom" autocomplete="family-name" required maxlength="60"></label>
+    </div>
+    <label>Âge<input name="age" type="number" min="13" max="120" inputmode="numeric" required></label>
+    <p class="note">Ton âge sert à choisir les couleurs et la taille du texte les plus confortables pour toi.</p>
+    <label>Adresse e-mail<input name="email" type="email" autocomplete="email" required></label>
+    <label>Mot de passe (8 caractères minimum)<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+    <p class="err" id="e2" role="alert"></p>
+    <button class="btn">Créer mon compte</button>
+  </form>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function tab(m){
+  $("#f1").hidden=m!=="login";$("#f2").hidden=m!=="signup";
+  $("#t1").classList.toggle("on",m==="login");$("#t2").classList.toggle("on",m==="signup");
+}
+$("#t1").onclick=()=>tab("login");
+$("#t2").onclick=()=>tab("signup");
+tab(new URLSearchParams(location.search).get("m")==="signup"?"signup":"login");
+async function send(url,form,out){
+  out.textContent="";
+  try{
+    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok)location.href="/app";else out.textContent=j.error||"Une erreur est survenue.";
+  }catch(e){out.textContent="Connexion impossible, réessaie."}
+}
+$("#f1").onsubmit=e=>{e.preventDefault();send("/api/login",e.target,$("#e1"))};
+$("#f2").onsubmit=e=>{e.preventDefault();send("/api/signup",e.target,$("#e2"))};
+</script>
+</body>
+</html>

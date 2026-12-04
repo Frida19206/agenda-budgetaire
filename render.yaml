@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: agenda-budgetaire
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: SECRET
+        generateValue: true
+      - key: DB_HOST        # adresse de ta base TiDB (copiée depuis la fenêtre « Connect »)
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: test
