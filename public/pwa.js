@@ -7,7 +7,7 @@ addEventListener("appinstalled", () => { if ($i("#install")) $i("#install").hidd
 addEventListener("DOMContentLoaded", () => { if (installee() && $i("#install")) $i("#install").hidden = true; });
 
 const st = document.createElement("style");
-st.textContent = "dialog{max-width:min(420px,92vw);border:1px solid rgba(255,255,255,.25);border-radius:18px;background:#1b2036;color:#f2f4fb;padding:20px}dialog::backdrop{background:rgba(0,0,0,.6)}dialog h3{font:700 1.2rem Georgia,serif}dialog p{margin:10px 0;line-height:1.5}";
+st.textContent = "dialog{width:min(420px,92vw);max-height:88vh;max-height:88dvh;overflow:auto;border:1px solid rgba(255,255,255,.25);border-radius:18px;background:#1b2036;color:#f2f4fb;padding:20px}dialog::backdrop{background:rgba(0,0,0,.6)}dialog h3{font:700 1.2rem Georgia,serif}dialog p{margin:10px 0;line-height:1.5}";
 document.head.appendChild(st);
 
 function aide() {

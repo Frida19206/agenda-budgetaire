@@ -12,12 +12,18 @@ function migrate() {
   S.rec = S.rec || []; S.caps = S.caps || {}; S.goals = S.goals || []; S.groups = S.groups || [];
   S.groups.forEach(g => { g.late = g.late || {}; g.paid = g.paid || []; });
   S.log.forEach(l => { if (!l.id) l.id = uid(); });
-}
-function monthRoll() {               // nouveau mois : les cotisations sont à repayer
+  // Anciennes versions : les cotisations simples deviennent des dépenses automatiques, les objectifs deviennent des besoins.
   const cm = today().slice(0, 7);
-  if (S.mk && S.mk < cm) S.tontines.forEach(t => { t.paid = false; });
-  S.mk = cm;
+  if (S.tontines.length) {
+    S.tontines.forEach(t => S.rec.push({ id: t.id, type: "out", n: t.n, amt: t.cot, c: "Autre", day: t.j || 1, from: today(), last: cm }));
+    S.tontines = []; toast("Tes anciennes cotisations sont maintenant dans « Automatique ».");
+  }
+  if (S.goals.length) {
+    S.goals.forEach(g => S.needs.push({ id: g.id, n: g.n, amt: g.target, p: 2, m: g.by || "", done: false }));
+    S.goals = []; toast("Tes anciens objectifs sont maintenant des besoins.");
+  }
 }
+function monthRoll() { S.mk = today().slice(0, 7); }
 
 // ---------- Opérations automatiques ----------
 function runRecurring() {
@@ -41,7 +47,6 @@ function nextDue(r) {
 function upcoming() {
   const t = today(), td = new Date(t + "T12:00:00"), out = [];
   const days = d => Math.round((new Date(d + "T12:00:00") - td) / 864e5);
-  S.tontines.forEach(x => { if (!x.j || x.paid) return; const k = days(dayStr(t.slice(0, 7), x.j)); if (k <= 7) out.push({ k, t: `Cotisation « ${x.n} » : ${fmt(x.cot)}` }); });
   S.rec.forEach(r => { const d = nextDue(r); if (!d) return; const k = days(d); if (k <= 7) out.push({ k, t: `${r.type === "in" ? "Entrée" : "Dépense"} automatique « ${r.n} » : ${fmt(r.amt)}` }); });
   S.groups.forEach(g => { if (!g.paid.includes(g.members[g.me])) out.push({ k: 0, t: `Tontine « ${g.n} » : ta cotisation du tour ${g.round + 1} n’est pas payée` }); });
   return out.sort((a, b) => a.k - b.k).slice(0, 6);
@@ -50,7 +55,7 @@ function upcoming() {
 // ---------- Affichage ----------
 function renderExtra() {
   migrate();
-  renderHistory(); renderUpcoming(); renderRec(); renderGoals(); renderGroups(); renderCaps();
+  renderHistory(); renderUpcoming(); renderRec(); renderGroups(); renderCaps();
 }
 function renderHistory() {
   const q = ($("#hs").value || "").toLowerCase().trim(), mo = $("#hm").value;
@@ -67,16 +72,6 @@ function renderRec() {
   const nt = r => { const d = nextDue(r); return d ? new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "-"; };
   $("#al").innerHTML = S.rec.length ? S.rec.map(r => `<li class="item"><div class="mid"><b>${r.type === "in" ? "＋" : "−"} ${esc(r.n)}</b><small>${fmt(r.amt)}, le ${r.day} de chaque mois${r.type === "in" ? "" : " · " + esc(r.c)}</small><small>Prochaine fois : ${nt(r)}</small></div><button class="x" data-x="delrec" data-id="${r.id}" aria-label="Supprimer">×</button></li>`).join("") : `<p class="empty">Aucune opération automatique pour l’instant.</p>`;
 }
-function renderGoals() {
-  const cm = today().slice(0, 7);
-  $("#ol").innerHTML = S.goals.length ? S.goals.map(g => {
-    const left = Math.max(0, g.target - g.saved); let plan = "";
-    if (g.by && left > 0) { const n = (+g.by.slice(0, 4) - +cm.slice(0, 4)) * 12 + (+g.by.slice(5) - +cm.slice(5)) + 1; plan = n > 0 ? `Pour y arriver : ${fmt(left / n)} par mois (${n} mois)` : "La date prévue est passée."; }
-    return `<div class="item"><div class="mid"><b>${esc(g.n)}</b><small>${fmt(g.saved)} sur ${fmt(g.target)}${left ? ", il reste " + fmt(left) : ", objectif atteint"}</small><div class="bar"><i data-w="${Math.min(100, g.saved / g.target * 100)}"></i></div>${plan ? `<small>${plan}</small>` : ""}
-      <div class="row"><input type="number" min="1" inputmode="numeric" placeholder="Montant" aria-label="Montant" data-gi="${g.id}"><button class="btn sm" data-x="gadd" data-id="${g.id}">Mettre de côté</button><button class="btn ghost sm" data-x="gtake" data-id="${g.id}">Reprendre</button></div></div>
-      <button class="x" data-x="gdel" data-id="${g.id}" aria-label="Supprimer">×</button></div>`;
-  }).join("") : `<p class="empty">Aucun objectif pour l’instant.</p>`;
-}
 function renderGroups() {
   $("#gl").innerHTML = S.groups.length ? S.groups.map(g => {
     const n = g.members.length, ben = g.members[g.round % n], mine = g.round % n === g.me;
@@ -85,7 +80,7 @@ function renderGroups() {
     <div class="bar"><i data-w="${g.paid.length / n * 100}"></i></div><small>${g.paid.length} membre(s) sur ${n} ont payé</small>
     <ul>${g.members.map((m, i) => `<li style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)"><span>${esc(m)}${i === g.me ? " (toi)" : ""}${g.late[m] ? ` <small class="neg">${g.late[m]} retard(s)</small>` : ""}</span><button class="btn ${g.paid.includes(m) ? "" : "ghost "}sm" data-x="gpay" data-id="${g.id}" data-i="${i}">${g.paid.includes(m) ? "A payé" : "Pas payé"}</button></li>`).join("")}</ul>
     <div class="row"><button class="btn sm" data-x="gclose" data-id="${g.id}">Clôturer le tour</button></div></div>`;
-  }).join("") : `<p class="empty">Aucune tontine de groupe pour l’instant.</p>`;
+  }).join("") : `<p class="empty">Aucune tontine pour l’instant.</p>`;
 }
 function renderCaps() {
   const a = md($("#am").value || today().slice(0, 7)), ent = Object.entries(S.caps);
@@ -129,24 +124,12 @@ const A = {
   del: id => delMove(id),
   more: () => { hMax += 60; renderHistory(); },
   delrec: id => { S.rec = S.rec.filter(r => r.id !== id); },
-  gadd: id => {
-    const g = S.goals.find(x => x.id === id), v = +document.querySelector(`[data-gi="${id}"]`).value;
-    if (!(v > 0)) return toast("Entre un montant supérieur à 0.");
-    if (v > Math.max(0, avail())) return toast("Ton disponible est insuffisant : il te reste " + fmt(Math.max(0, avail())) + ".");
-    g.saved += v;
-  },
-  gtake: id => {
-    const g = S.goals.find(x => x.id === id), v = +document.querySelector(`[data-gi="${id}"]`).value;
-    if (!(v > 0)) return toast("Entre un montant supérieur à 0.");
-    g.saved = Math.max(0, g.saved - v);
-  },
-  gdel: id => { if (confirm("Supprimer cet objectif ? L’argent mis de côté redevient disponible.")) S.goals = S.goals.filter(g => g.id !== id); },
   capdel: id => { delete S.caps[id]; },
-  grdel: id => { if (confirm("Supprimer cette tontine de groupe ?")) S.groups = S.groups.filter(g => g.id !== id); },
+  grdel: id => { if (confirm("Supprimer cette tontine ?")) S.groups = S.groups.filter(g => g.id !== id); },
   gpay: (id, i) => {
     const g = S.groups.find(x => x.id === id), m = g.members[+i], on = g.paid.includes(m), ref = "g:" + g.id + ":" + g.round + ":" + i;
     if (on) { g.paid = g.paid.filter(x => x !== m); if (+i === g.me) { const k = S.log.findIndex(l => l.r === ref); if (k >= 0) { S.log.splice(k, 1); S.cap += g.cot; } } return; }
-    if (+i === g.me) { if (S.cap < g.cot) return toast("Le capital ne couvre pas ta cotisation."); S.cap -= g.cot; rec("Tontine " + g.n + " : ma cotisation (tour " + (g.round + 1) + ")", -g.cot, "Cotisations", undefined, ref); }
+    if (+i === g.me) { if (S.cap < g.cot) return toast("Le capital ne couvre pas ta cotisation."); S.cap -= g.cot; rec("Tontine " + g.n + " : ma cotisation (tour " + (g.round + 1) + ")", -g.cot, "Tontines", undefined, ref); }
     g.paid.push(m);
   },
   gclose: id => {
@@ -156,10 +139,28 @@ const A = {
     if (g.round % n === g.me && g.paid.length) { const v = g.cot * g.paid.length; S.cap += v; rec("Tour reçu : " + g.n, v, "Revenus"); toast(fmt(v) + " ajoutés au capital."); }
     g.round++; g.paid = [];
   },
-  "exp-json": () => { dl("agenda-budgetaire-donnees.json", "application/json", JSON.stringify({ profil: { prenom: U.prenom, nom: U.nom, age: U.age }, donnees: S }, null, 2)); return "none"; },
-  "exp-csv": () => {
-    const q = s => '"' + String(s).replace(/"/g, '""') + '"';
-    dl("agenda-budgetaire-mouvements.csv", "text/csv;charset=utf-8", "\ufeff" + ["Date;Libellé;Catégorie;Montant"].concat(S.log.map(l => [l.d.slice(0, 10), q(l.t), q(l.c || "Autre"), l.v].join(";"))).join("\r\n"));
+  "exp-xlsx": () => {
+    const ser = d => { const [y, m, dd] = d.slice(0, 10).split("-").map(Number); return Math.floor(Date.UTC(y, m - 1, dd) / 864e5) + 25569; };
+    const inn = l => l.v > 0 ? XL.n(l.v) : XL.e(), out = l => l.v < 0 ? XL.n(-l.v) : XL.e();
+    const mv = [[XL.h("Date"), XL.h("Libellé"), XL.h("Catégorie"), XL.h("Type"), XL.h("Entrée (FCFA)"), XL.h("Dépense (FCFA)")]]
+      .concat(S.log.map(l => [XL.d(ser(l.d)), XL.s(l.t), XL.s(l.c || "Autre"), XL.s(l.c === "Revenus" ? "Entrée" : "Dépense"), inn(l), out(l)]));
+    const tin = S.log.filter(l => l.c === "Revenus").reduce((a, l) => a + l.v, 0), tout = -S.log.filter(l => l.c !== "Revenus").reduce((a, l) => a + l.v, 0);
+    mv.push([XL.s("TOTAL"), XL.e(), XL.e(), XL.e(), XL.n(tin), XL.n(tout)]);
+    const mo = [...new Set(S.log.map(l => l.d.slice(0, 7)))].sort().reverse();
+    const pm2 = [[XL.h("Mois"), XL.h("Entrées (FCFA)"), XL.h("Dépenses (FCFA)"), XL.h("Reste (FCFA)")]].concat(mo.map(m => { const a = md(m); return [XL.s(mois(m)), XL.n(a.inn), XL.n(a.out), XL.n(a.inn - a.out)]; }));
+    const cat = {}; S.log.forEach(l => { if (l.c !== "Revenus") cat[l.c || "Autre"] = (cat[l.c || "Autre"] || 0) - l.v; });
+    const pc = [[XL.h("Catégorie"), XL.h("Total dépensé (FCFA)"), XL.h("Part")]].concat(Object.entries(cat).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).map(([c, v]) => [XL.s(c), XL.n(v), XL.p(v / (tout || 1))]));
+    const PRI = { 1: "Urgent", 2: "Important", 3: "Peut attendre" };
+    const bs = [[XL.h("Besoin"), XL.h("Montant (FCFA)"), XL.h("Priorité"), XL.h("Mois prévu"), XL.h("État")]].concat(S.needs.map(n => [XL.s(n.n), XL.n(n.amt), XL.s(PRI[n.p] || ""), XL.s(n.m ? mois(n.m) : ""), XL.s(n.done ? "Réglé" : "À payer")]));
+    const file = xlsxBlob([
+      { name: "Mouvements", widths: [13, 36, 16, 10, 16, 16], rows: mv },
+      { name: "Par mois", widths: [18, 18, 18, 18], rows: pm2 },
+      { name: "Par catégorie", widths: [20, 22, 10], rows: pc },
+      { name: "Besoins", widths: [30, 16, 16, 18, 12], rows: bs }
+    ]);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = "agenda-budgetaire.xlsx";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("Fichier Excel téléchargé.");
     return "none";
   },
   guide: () => { guide(0); return "none"; }
@@ -184,7 +185,6 @@ $("#fG").addEventListener("submit", e => {
   S.groups.push({ id: uid(), n: f.n.trim(), cot: +f.cot, members, me: me - 1, round: 0, paid: [], late: {} });
   e.target.reset(); save(); render();
 });
-$("#fO").addEventListener("submit", e => { const f = fd(e); S.goals.push({ id: uid(), n: f.n.trim(), target: +f.target, saved: 0, by: f.by || "" }); e.target.reset(); save(); render(); });
 $("#fA").addEventListener("submit", e => {
   const f = fd(e); S.rec.push({ id: uid(), type: f.type, n: f.n.trim(), amt: +f.amt, c: f.type === "out" ? f.c : "Revenus", day: +f.day, from: f.from, last: "" });
   const n = runRecurring(); e.target.reset(); $("#fA [name=from]").value = today(); save(); render();
@@ -218,7 +218,7 @@ $("#fA [name=from]").value = today();
 const STEPS = [
   ["Bienvenue", "Ton agenda garde ton argent en ordre : ton capital, tes besoins, tes cotisations et tes objectifs, sur des pages que tu tournes comme dans un cahier."],
   ["1. Note ton argent", "Sur la page Capital, utilise le cadre vert quand tu reçois de l’argent et le cadre rouge quand tu en dépenses. Une erreur ? Tu peux la corriger dans l’Historique."],
-  ["2. Classe tes besoins", "Dans Besoins, ajoute ce que tu dois payer, du plus urgent au moins urgent. L’appli répartit ton argent pour toi, et tu barres ce qui est réglé."],
+  ["2. Classe tes besoins", "Dans Besoins, ajoute tout ce que tu dois payer ou acheter, projets compris, du plus urgent au moins urgent. L’appli répartit ton argent pour toi, et tu barres ce qui est réglé."],
   ["3. Laisse l’appli t’aider", "Le loyer ou le salaire peuvent s’ajouter tout seuls (page Automatique). L’Analyse te montre où tu dépenses trop, et le Bilan se télécharge en PDF."],
   ["Même sans internet", "Tu peux utiliser l’appli hors connexion : tes données sont envoyées dès que la connexion revient. Touche « Installer l’application » pour l’avoir sur ton écran d’accueil."]
 ];

@@ -49,3 +49,4 @@ footer{text-align:center;color:var(--mu);font-size:.9rem;margin-top:40px}
 .bill i{position:absolute;right:14px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(255,255,255,.2)}
 @keyframes sway{from{transform:rotateY(-24deg) rotateX(8deg)}to{transform:rotateY(24deg) rotateX(-6deg) translateY(-6px)}}
 @keyframes shine{60%,100%{transform:translateX(100%)}}
+input,select,textarea{font-size:16px}

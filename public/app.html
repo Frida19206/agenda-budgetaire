@@ -155,6 +155,8 @@ input[type=date],input[type=month]{min-height:42px}
 .pages{touch-action:pan-y}
 .page{will-change:transform}
 @media(max-width:820px){.nform{grid-template-columns:1fr}.stats{min-width:0}.orb{animation:none;filter:blur(50px);opacity:.22}.book{overflow-x:clip}.marks{flex-wrap:nowrap;overflow-x:auto;padding-top:8px;scrollbar-width:none}.marks button{flex:none}}
+input,select,textarea{font-size:16px}
+.stats .big.neg{color:#b3261e}
 #report{display:none;color:#111}
 #report table{width:100%;border-collapse:collapse;margin:8px 0 18px}
 #report th,#report td{text-align:left;padding:6px 8px;border-bottom:1px solid #ccc}
@@ -186,8 +188,8 @@ input[type=date],input[type=month]{min-height:42px}
   <div class="wc" aria-hidden="true"><div class="bill"><b>10 000</b><i></i><small>Agenda budgétaire</small></div></div>
   <div class="stats">
     <div><small>Capital</small><b id="cap">0 FCFA</b></div>
-    <div><small>Réservé (cotisations, objectifs)</small><b id="res">0 FCFA</b></div>
-    <div><small>Disponible à répartir</small><b id="av" class="big">0 FCFA</b></div>
+    <div><small>Besoins à payer</small><b id="res">0 FCFA</b></div>
+    <div><small id="avl">Reste après tes besoins</small><b id="av" class="big">0 FCFA</b></div>
   </div>
   <div class="flows">
     <form class="flow in" id="fIn">
@@ -219,7 +221,7 @@ input[type=date],input[type=month]{min-height:42px}
     </div>
     <p class="gap" id="gap"></p>
     <ul id="nl"></ul>
-    <p class="empty">La priorité décide quel besoin est payé en premier. Le mois sert à situer le besoin dans le temps.</p>
+    <p class="empty">Un besoin, c’est tout ce que tu dois payer ou acheter : une facture, l’hôpital, ou un projet comme un téléphone. La priorité décide qui est servi en premier. Si tu indiques un mois, l’appli calcule combien mettre de côté chaque mois.</p>
     <form id="fN" class="nform">
       <label>Quel besoin ?<input name="n" required maxlength="80" placeholder="Hôpital, loyer, achat…"></label>
       <label>Combien ça coûte (FCFA)<input name="amt" type="number" min="1" required inputmode="numeric"></label>
@@ -229,22 +231,8 @@ input[type=date],input[type=month]{min-height:42px}
     </form>
   </section>
 
-  <section class="page" data-t="Cotisations">
-    <h2>Tontines et cotisations</h2>
-    <ul id="tl"></ul>
-    <p class="empty">Une cotisation, c’est une somme que tu paies régulièrement : une tontine, un abonnement, une cotisation d’association…</p>
-    <form id="fT" class="nform">
-      <label>Nom<input name="n" required maxlength="60" placeholder="Tontine du quartier, abonnement…"></label>
-      <label>Combien tu paies à chaque fois (FCFA)<input name="cot" type="number" min="1" required inputmode="numeric"></label>
-      <label>Quel jour du mois ? (facultatif)<input name="j" type="number" min="1" max="31" inputmode="numeric"></label>
-      <label class="full">Combien tu reçois quand c’est ton tour (FCFA)<input name="pot" type="number" min="0" inputmode="numeric" placeholder="Seulement pour une tontine, sinon laisse vide"></label>
-      <button class="btn">Ajouter la cotisation</button>
-    </form>
-    <div class="row"><button class="btn ghost sm" data-a="month">Nouveau mois : remettre les cotisations à payer</button></div>
-  </section>
-
-<section class="page" data-t="Tontines">
-  <h2>Tontines de groupe</h2>
+  <section class="page" data-t="Tontines">
+  <h2>Mes tontines</h2>
   <p class="empty">Suis ta tontine avec les autres membres : qui a payé, à qui c’est le tour, et les retards.</p>
   <div id="gl"></div>
   <form id="fG" class="nform">
@@ -253,18 +241,6 @@ input[type=date],input[type=month]{min-height:42px}
     <label>Ton rang dans l’ordre de passage<input name="me" type="number" min="1" required inputmode="numeric" placeholder="1, 2, 3…"></label>
     <label class="full">Membres, un nom par ligne, dans l’ordre de passage<textarea name="m" rows="5" required placeholder="Awa&#10;Binta&#10;Carine"></textarea></label>
     <button class="btn">Créer la tontine</button>
-  </form>
-</section>
-
-<section class="page" data-t="Objectifs">
-  <h2>Objectifs d’épargne</h2>
-  <p class="empty">Mets de l’argent de côté pour un projet. Il est retiré du « disponible » pour ne pas être dépensé par erreur.</p>
-  <div id="ol"></div>
-  <form id="fO" class="nform">
-    <label class="full">Quel objectif ?<input name="n" required maxlength="60" placeholder="Téléphone, voyage, loyer d’avance…"></label>
-    <label>Montant à atteindre (FCFA)<input name="target" type="number" min="1" required inputmode="numeric"></label>
-    <label>Pour quel mois ? (facultatif)<input name="by" type="month"></label>
-    <button class="btn">Créer l’objectif</button>
   </form>
 </section>
 
@@ -315,8 +291,8 @@ input[type=date],input[type=month]{min-height:42px}
 <section class="page" data-t="Compte">
   <h2>Mon compte</h2>
   <h3>Mes données</h3>
-  <p class="empty">Télécharge une copie de tout ce que tu as saisi.</p>
-  <div class="row"><button class="btn sm" data-x="exp-json">Télécharger tout (JSON)</button><button class="btn ghost sm" data-x="exp-csv">Mouvements (CSV, Excel)</button></div>
+  <p class="empty">Un fichier Excel avec tes mouvements, un résumé par mois et par catégorie, et tes besoins. Pour un document à imprimer, utilise le bilan PDF.</p>
+  <div class="row"><button class="btn sm" data-x="exp-xlsx">Télécharger mes données (Excel)</button></div>
   <h3>Mot de passe</h3>
   <form id="fW" class="nform">
     <label>Mot de passe actuel<input name="old" type="password" autocomplete="current-password" required></label>
@@ -361,9 +337,8 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const PR={1:"Urgent",2:"Important",3:"Peut attendre"};
 const mois=m=>m?new Date(m+"-01T12:00:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"}):"Sans date";
-const reserved=()=>S.tontines.filter(t=>!t.paid).reduce((a,t)=>a+t.cot,0);
-const saved=()=>(S.goals||[]).reduce((a,g)=>a+g.saved,0);
-const avail=()=>S.cap-reserved()-saved();
+const needsTotal=()=>S.needs.filter(n=>!n.done).reduce((a,n)=>a+n.amt,0);
+const avail=()=>S.cap;
 const order=(a,b)=>a.p-b.p||(a.m||"9").localeCompare(b.m||"9");
 const today=()=>new Date().toISOString().slice(0,10);
 const rec=(t,v,c,d,r)=>{const now=new Date().toISOString();S.log.unshift({id:uid(),t,v,c:c||"Autre",r,d:d&&d<today()?new Date(d+"T12:00:00").toISOString():now});S.log.sort((a,b)=>b.d.localeCompare(a.d));S.log=S.log.slice(0,3000)};
@@ -387,18 +362,19 @@ function alloc(){
   return m;
 }
 
+function plan(n,got){
+  if(!n.m)return "";
+  const cm=today().slice(0,7),k=(+n.m.slice(0,4)-+cm.slice(0,4))*12+(+n.m.slice(5)-+cm.slice(5))+1,rest=n.amt-got;
+  if(rest<=0.5)return "";
+  return k>0?`<small>Pour y arriver : ${fmt(rest/k)} par mois (${k} mois)</small>`:"<small>La date prévue est passée.</small>";
+}
 function render(){
   const th=themeOk(S.theme);document.documentElement.dataset.theme=th;try{localStorage.setItem("ab_theme",th)}catch(e){}
   $$("#sw button").forEach(b=>b.classList.toggle("on",b.dataset.th===th));
   $$("[data-a=mode]").forEach(b=>b.classList.toggle("on",b.dataset.v===S.mode));
-  tween($("#cap"),S.cap);tween($("#res"),reserved()+saved());tween($("#av"),Math.max(0,avail()));
+  tween($("#cap"),S.cap);tween($("#res"),needsTotal());tween($("#av"),S.cap-needsTotal());
+  $("#av").classList.toggle("neg",S.cap<needsTotal());$("#avl").textContent=S.cap<needsTotal()?"Il manque":"Reste après tes besoins";
 
-  $("#tl").innerHTML=S.tontines.length?S.tontines.map(t=>`<li class="item">
-    <div class="mid"><b>${esc(t.n)}</b><small>Tu paies ${fmt(t.cot)}${t.pot?` · Tu reçois ${fmt(t.pot)} à ton tour`:""}${t.j?` · le ${t.j} du mois`:""}</small></div>
-    ${t.paid?`<span class="tag">Payée</span>`:`<button class="btn sm" data-a="pay" data-id="${t.id}">Payer</button>`}
-    ${t.pot?`<button class="btn ghost sm" data-a="pot" data-id="${t.id}">J’ai reçu mon tour</button>`:""}
-    <button class="x" data-a="delT" data-id="${t.id}" aria-label="Supprimer">×</button></li>`).join("")
-    :`<p class="empty">Ajoute une cotisation régulière (tontine, abonnement…) : son montant est mis de côté sur ton capital.</p>`;
 
   const m=alloc(),todo=S.needs.filter(n=>!n.done),tot=todo.reduce((a,n)=>a+n.amt,0),gap=tot-Math.max(0,avail());
   $("#gap").textContent=!todo.length?"Aucun besoin en attente.":gap>0.5?`Il manque ${fmt(gap)} pour tout couvrir.`:"Tous les besoins en attente sont couverts.";
@@ -407,7 +383,7 @@ function render(){
     const pct=n.done?100:Math.min(100,(m[n.id]||0)/n.amt*100);
     return `<li class="item ${n.done?"done":""}">
     <button class="chk" data-a="tog" data-id="${n.id}" aria-label="Marquer comme réglé">✓</button>
-    <div class="mid"><b class="nm">${esc(n.n)}</b><small>${PR[n.p]}, ${mois(n.m)}</small>
+    <div class="mid"><b class="nm">${esc(n.n)}</b><small>${PR[n.p]}, ${mois(n.m)}</small>${n.done?"":plan(n,m[n.id]||0)}
     <div class="bar"><i data-w="${pct}"></i></div>
     <small>${n.done?"Réglé":fmt(m[n.id]||0)+" sur "+fmt(n.amt)}</small></div>
     <button class="x" data-a="delN" data-id="${n.id}" aria-label="Supprimer">×</button></li>`}).join("")
@@ -451,11 +427,6 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;
   const{a,id,v}=b.dataset;act[a]&&act[a](id,v);save();render();
 });
-$("#fT").addEventListener("submit",e=>{
-  e.preventDefault();const f=new FormData(e.target);
-  S.tontines.push({id:uid(),n:f.get("n").trim(),cot:+f.get("cot"),pot:+f.get("pot")||0,j:+f.get("j")||0,paid:false});
-  e.target.reset();save();render();
-});
 $("#fN").addEventListener("submit",e=>{
   e.preventDefault();const f=new FormData(e.target);
   S.needs.push({id:uid(),n:f.get("n").trim(),amt:+f.get("amt"),p:+f.get("p"),m:f.get("m"),done:false});
@@ -483,15 +454,13 @@ function reportHTML(){
   const td=(...c)=>`<tr>${c.map(x=>`<td>${x}</td>`).join("")}</tr>`;
   const todo=S.needs.filter(n=>!n.done).sort(order);
   return `<h1>Bilan budgétaire : ${mois(b.mo)}</h1><p class="sub">${esc((U.prenom||"")+" "+(U.nom||""))}, édité le ${d}</p>
-  ${T(["Résumé du mois",""],[td("Entrées d’argent",fmt(b.inn)),td("Dépenses",fmt(b.out)),td("<b>Solde du mois</b>","<b>"+fmt(b.inn-b.out)+"</b>"),td("Capital actuel",fmt(S.cap)),td("Réservé (cotisations, objectifs)",fmt(reserved()+saved())),td("Disponible à répartir",fmt(Math.max(0,avail())))])}
+  ${T(["Résumé du mois",""],[td("Entrées d’argent",fmt(b.inn)),td("Dépenses",fmt(b.out)),td("<b>Solde du mois</b>","<b>"+fmt(b.inn-b.out)+"</b>"),td("Capital actuel",fmt(S.cap)),td("Besoins à payer",fmt(needsTotal())),td("Reste après tes besoins",fmt(S.cap-needsTotal()))])}
   <h2>Dépenses par catégorie</h2>
   ${b.cat.length?T(["Catégorie","Montant","Part"],b.cat.map(([c,v])=>td(esc(c),fmt(v),Math.round(v/b.out*100)+" %"))):"<p>Aucune dépense ce mois-ci.</p>"}
   <h2>Tous les mouvements du mois</h2>
   ${b.L.length?T(["Date","Libellé","Catégorie","Montant"],b.L.map(l=>td(new Date(l.d).toLocaleDateString("fr-FR"),esc(l.t),esc(l.c||"Autre"),(l.v>0?"+":"")+fmt(l.v)))):"<p>Aucun mouvement ce mois-ci.</p>"}
   <h2>Besoins en attente</h2>
-  ${todo.length?T(["Besoin","Priorité","Mois prévu","Montant"],todo.map(n=>td(esc(n.n),PR[n.p],mois(n.m),fmt(n.amt)))):"<p>Aucun besoin en attente.</p>"}
-  <h2>Cotisations</h2>
-  ${S.tontines.length?T(["Engagement","Cotisation","Ce mois"],S.tontines.map(t=>td(esc(t.n),fmt(t.cot),t.paid?"Payée":"À payer"))):"<p>Aucune cotisation enregistrée.</p>"}`;
+  ${todo.length?T(["Besoin","Priorité","Mois prévu","Montant"],todo.map(n=>td(esc(n.n),PR[n.p],mois(n.m),fmt(n.amt)))):"<p>Aucun besoin en attente.</p>"}`;
 }
 addEventListener("beforeprint",()=>{$("#report").innerHTML=reportHTML();document.title="Bilan-"+$("#rm").value});
 addEventListener("afterprint",()=>{document.title="Mon agenda budgétaire"});
@@ -509,7 +478,7 @@ function renderAnalyse(){
   const mo=am.value,a=md(mo),p=md(pm(mo,-1)),[y,n]=mo.split("-").map(Number),dim=new Date(y,n,0).getDate(),cur=mo===today().slice(0,7),el=cur?new Date().getDate():dim;
   const solde=a.inn-a.out,taux=a.inn>0?solde/a.inn*100:null,jour=a.out/el,proj=cur?jour*dim:null;
   const cats=Object.entries(a.cat).filter(e=>e[1]>0).sort((x,z)=>z[1]-x[1]);
-  const coti=-S.log.filter(l=>l.d.slice(0,7)===mo&&l.c==="Cotisations").reduce((t,l)=>t+l.v,0);
+  const coti=-S.log.filter(l=>l.d.slice(0,7)===mo&&(l.c==="Cotisations"||l.c==="Tontines")).reduce((t,l)=>t+l.v,0);
   const gap=S.needs.filter(x=>!x.done).reduce((t,x)=>t+x.amt,0)-Math.max(0,avail());
   const tips=[];
   if(!a.inn&&!a.out)tips.push("Aucun mouvement ce mois-ci : note tes entrées et tes dépenses pour voir l’analyse.");
@@ -519,7 +488,7 @@ function renderAnalyse(){
     else if(taux!==null&&taux>=20)tips.push(`Tu gardes ${Math.round(taux)} % de tes entrées ce mois-ci.`);
     if(cats[0]&&a.out>0&&cats[0][1]/a.out>.4)tips.push(`« ${esc(cats[0][0])} » représente ${Math.round(cats[0][1]/a.out*100)} % de tes dépenses. Fixe-toi un plafond pour cette catégorie.`);
     if(a.out>0&&(a.cat["Autre"]||0)/a.out>.25)tips.push("Plus d’un quart de tes dépenses sont dans « Autre » : choisis une vraie catégorie pour mieux voir où part l’argent.");
-    if(a.inn>0&&coti/a.inn>.3)tips.push(`Tes cotisations pèsent ${Math.round(coti/a.inn*100)} % de tes entrées : vérifie qu’elles te sont toutes utiles.`);
+    if(a.inn>0&&coti/a.inn>.3)tips.push(`Tes tontines pèsent ${Math.round(coti/a.inn*100)} % de tes entrées : vérifie qu’elles te sont toutes utiles.`);
     if(!cur&&p.out>0&&a.out>p.out*1.2)tips.push(`Tes dépenses ont augmenté de ${Math.round((a.out/p.out-1)*100)} % par rapport au mois précédent.`);
     if(proj!==null&&a.inn>0&&proj>a.inn)tips.push(`À ce rythme, tu dépenseras environ ${fmt(proj)} ce mois-ci, plus que tes entrées.`);
   }
@@ -581,6 +550,7 @@ async function boot(){
 }
 boot();
 </script>
+<script src="/xlsx.js"></script>
 <script src="/extra.js"></script>
 </body>
 </html>
