@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mot de passe oublié : agenda budgétaire</title>
+<link rel="stylesheet" href="/site.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#2b3148">
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<main class="box">
+<nav><a class="btn ghost" href="/connexion">Retour</a></nav>
+<section class="card">
+  <h1 style="font-size:1.8rem">Mot de passe oublié</h1>
+
+  <form id="f1">
+    <p class="note">Indique l’adresse e-mail de ton compte. Nous t’envoyons un lien pour choisir un nouveau mot de passe.</p>
+    <label>Adresse e-mail<input name="email" type="email" autocomplete="email" required></label>
+    <p class="err" id="e1" role="alert"></p>
+    <button class="btn">Envoyer le lien</button>
+  </form>
+
+  <form id="f2" hidden>
+    <p class="note">Choisis ton nouveau mot de passe.</p>
+    <label>Nouveau mot de passe (8 caractères minimum)<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+    <p class="err" id="e2" role="alert"></p>
+    <button class="btn">Enregistrer</button>
+  </form>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const token=new URLSearchParams(location.search).get("token");
+if(token){$("#f1").hidden=true;$("#f2").hidden=false}
+async function post(url,data,out){
+  out.className="err";out.textContent="";
+  try{
+    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){out.textContent=j.error||"Une erreur est survenue.";return false}
+    return true;
+  }catch(e){out.textContent="Connexion impossible, réessaie.";return false}
+}
+$("#f1").onsubmit=async e=>{
+  e.preventDefault();
+  if(await post("/api/reset-request",{email:e.target.email.value},$("#e1"))){
+    $("#e1").className="note";$("#e1").textContent="Si un compte existe avec cette adresse, un e-mail vient d’être envoyé. Pense à regarder dans les courriers indésirables.";
+  }
+};
+$("#f2").onsubmit=async e=>{
+  e.preventDefault();
+  if(await post("/api/reset",{token,password:e.target.password.value},$("#e2")))location.href="/connexion";
+};
+</script>
+</body>
+</html>

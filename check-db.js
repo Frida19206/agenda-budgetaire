@@ -16,8 +16,8 @@ if (manque.length) { console.error("Il manque : " + manque.join(", ") + "."); pr
     });
     const [[v]] = await c.query("SELECT VERSION() AS v");
     console.log("1/3 Connexion sécurisée réussie :", v.v);
-    await c.query(fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8"));
-    console.log("2/3 Table « users » prête.");
+    for (const st of fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8").split(";").map(x => x.trim()).filter(Boolean)) await c.query(st);
+    console.log("2/3 Tables « users » et « resets » prêtes.");
     const [[n]] = await c.query("SELECT COUNT(*) AS n FROM users");
     console.log("3/3 Lecture réussie. Utilisateurs enregistrés :", n.n);
     console.log("La base de données est prête.");

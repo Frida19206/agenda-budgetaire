@@ -18,3 +18,9 @@ services:
         sync: false
       - key: DB_NAME
         value: test
+      - key: APP_URL          # l'adresse de ton site, par exemple https://agenda-budgetaire.onrender.com
+        sync: false
+      - key: BREVO_API_KEY    # clé API Brevo (pour envoyer les e-mails de réinitialisation)
+        sync: false
+      - key: MAIL_FROM        # adresse e-mail expéditrice validée chez Brevo
+        sync: false
